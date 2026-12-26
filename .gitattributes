@@ -1,0 +1,17 @@
+# Normalize line endings; keep shell scripts LF so they run on Linux CI.
+* text=auto eol=lf
+
+# Windows batch needs CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Gradle wrapper launcher must stay LF and executable on Unix runners.
+gradlew text eol=lf
+
+# Binary files.
+*.jar binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.apk binary
+*.aab binary

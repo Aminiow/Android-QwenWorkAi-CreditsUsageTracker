@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ListPreference
+        app:key="theme_mode"
+        app:title="@string/settings_theme_title"
+        app:entries="@array/theme_entries"
+        app:entryValues="@array/theme_values"
+        app:defaultValue="light"
+        app:useSimpleSummaryProvider="true" />
+
+    <ListPreference
+        app:key="language"
+        app:title="@string/settings_lang_title"
+        app:entries="@array/language_entries"
+        app:entryValues="@array/language_values"
+        app:defaultValue="en"
+        app:useSimpleSummaryProvider="true" />
+
+    <ListPreference
+        app:key="auto_refresh_hours"
+        app:title="@string/settings_interval_title"
+        app:entries="@array/interval_entries"
+        app:entryValues="@array/interval_values"
+        app:defaultValue="0"
+        app:useSimpleSummaryProvider="true" />
+
+    <SwitchPreferenceCompat
+        app:key="refresh_on_startup"
+        app:title="@string/settings_refresh_startup_title"
+        app:summary="@string/settings_refresh_startup_summary"
+        app:defaultValue="true" />
+
+    <Preference
+        app:key="clear_cache"
+        app:title="@string/settings_clear_cache_title"
+        app:summary="@string/settings_clear_cache_summary" />
+
+</PreferenceScreen>

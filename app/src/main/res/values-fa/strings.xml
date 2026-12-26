@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">پیگیر اعتبار کویون‌ورک</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_dashboard">داشبورد</string>
+    <string name="tab_stats">آمار</string>
+    <string name="tab_history">تاریخچه</string>
+    <string name="tab_account">حساب</string>
+
+    <!-- Titles / actions -->
+    <string name="title_login">ورود به کویون‌ورک</string>
+    <string name="title_settings">تنظیمات</string>
+    <string name="action_refresh">به‌روزرسانی</string>
+    <string name="action_settings">تنظیمات</string>
+    <string name="action_done">پایان</string>
+    <string name="action_open_login">باز کردن ورود</string>
+    <string name="action_logout">خروج</string>
+    <string name="action_clear_data">پاک کردن داده‌های ذخیره‌شده</string>
+    <string name="cancel">لغو</string>
+
+    <!-- Dashboard -->
+    <string name="available">موجود</string>
+    <string name="credit_buckets">بسته‌های اعتبار</string>
+    <string name="recent_activity">فعالیت‌های اخیر</string>
+    <string name="no_data">هنوز داده‌ای ثبت نشده است.</string>
+    <string name="total_received">مجموع دریافتی</string>
+    <string name="total_consumed">مجموع مصرفی</string>
+    <string name="usage_note">درصد مصرف توسط خود برنامه از تراکنش‌های ثبت‌شده محاسبه می‌شود، نه از سمت کویون‌ورک.</string>
+    <string name="usage_percent">مصرف: %1$d%% از اعتبار دریافتی مصرف شده</string>
+    <string name="usage_unavailable">درصد مصرف در دسترس نیست (مجموع دریافتی ثبت نشده)</string>
+    <string name="used_today">مصرف امروز</string>
+    <string name="used_week">مصرف ۷ روز گذشته</string>
+    <string name="received_history">دریافتی (تاریخچه)</string>
+    <string name="spent_history">مصرف‌شده (تاریخچه)</string>
+    <string name="reconcile_title">دربارهٔ این عددها</string>
+    <string name="reconcile_note">«موجودی» همان موجودی زندهٔ شماست. اعتبار روزانه می‌تواند بدون مصرف منقضی شود، پس «دریافتی − مصرف‌شدهٔ تاریخچه» لزوماً با موجودی برابر نیست.</string>
+    <string name="reconcile_unrecorded">حدود %1$s اعتبار با تاریخچهٔ ثبت‌شده توضیح داده نمی‌شود (اعتبار روزانهٔ منقضی‌شده یا رکوردهای قدیمی‌تر).</string>
+    <string name="reconcile_spent_gt_received">مصرف ثبت‌شده بیشتر از دریافت ثبت‌شده است — حساب شما قدیمی‌تر از تاریخچه‌ای است که سایت در دسترس می‌گذارد.</string>
+    <string name="plan_label">پلن: %1$s</string>
+    <string name="user_label">حساب: %1$s</string>
+    <string name="last_sync_label">آخرین همگام‌سازی: %1$s</string>
+    <string name="never">هرگز</string>
+    <string name="unknown">نامشخص</string>
+
+    <!-- History rows -->
+    <string name="tab_used">مصرف</string>
+    <string name="tab_received">دریافتی</string>
+    <string name="balance_after">مانده پس از تراکنش: %1$s</string>
+
+    <!-- Statistics -->
+    <string name="balance_over_time">مانده در طول زمان</string>
+    <string name="daily_consumed">مصرف روزانه</string>
+    <string name="monthly_consumed">مصرف ماهانه</string>
+    <string name="consumed_by_source">مصرف بر حسب منبع</string>
+    <string name="received_by_source">دریافتی بر حسب منبع</string>
+    <string name="no_chart_data">هنوز داده‌ای برای نمودار نیست</string>
+
+    <!-- History screen -->
+    <string name="search_hint">جستجوی منبع، جزئیات، زمان…</string>
+    <string name="filter_all">همه</string>
+    <string name="date_from">از</string>
+    <string name="date_to">تا</string>
+    <string name="clear">پاک‌سازی</string>
+    <string name="pick_date">انتخاب تاریخ</string>
+    <string name="tx_count">%1$d تراکنش</string>
+
+    <!-- Account -->
+    <string name="account_info">اطلاعات حساب</string>
+    <string name="session_note">شما از طریق وب‌سایت رسمی کویون‌ورک وارد می‌شوید. برنامه هرگز رمز عبور شما را نمی‌پرسد یا ذخیره نمی‌کند؛ بلکه نشست مرورگر ذخیره‌شده روی این دستگاه را دوباره به کار می‌گیرد.</string>
+    <string name="signed_in">وارد شده‌اید</string>
+    <string name="signed_out">وارد نشده‌اید</string>
+    <string name="tx_stored">تراکنش‌های ذخیره‌شده: %1$d</string>
+
+    <!-- Login screen -->
+    <string name="login_screen_hint">در پایین با ورود رسمی کویون‌ورک وارد شوید. هنگامی که صفحهٔ اعتبارها نمایش داده شود، برنامه به‌طور خودکار برمی‌گردد — یا روی «پایان» بزنید.</string>
+
+    <!-- Status / toasts -->
+    <string name="fetch_timeout">خواندن صفحه به مهلت خورد. اتصال خود را بررسی کنید یا دوباره وارد شوید.</string>
+    <string name="fetch_failed">نتوانست صفحه را بخواند. مطمئن شوید وارد شده‌اید، سپس به‌روزرسانی را بزنید.</string>
+    <string name="saved_ok">ذخیره شد</string>
+    <string name="sync_new">همگام شد — %1$d تراکنش جدید</string>
+    <string name="sync_up_to_date">همگام شد — تراکنش جدیدی نبود</string>
+    <string name="sync_failed_keep_data">هم‌اکنون نتوانست به‌روزرسانی کند — آخرین داده‌ها نمایش داده می‌شود.</string>
+    <string name="need_login_title">نیاز به ورود</string>
+    <string name="need_login_msg">صفحهٔ اعتبارها خوانده نشد؛ معمولاً یعنی وارد نشده‌اید یا نشست منقضی شده است. ورود را باز کنید و دوباره وارد شوید.</string>
+    <string name="go_login">ورود</string>
+    <string name="logged_out">خارج شدید</string>
+    <string name="data_cleared">داده‌های ذخیره‌شده پاک شدند</string>
+    <string name="cache_cleared">حافظهٔ موقت پاک شد</string>
+    <string name="logout_confirm_title">خروج از حساب؟</string>
+    <string name="logout_confirm_msg">این کار نشست ذخیره‌شدهٔ وب‌سایت را روی این دستگاه پاک می‌کند. تراکنش‌های ذخیره‌شده باقی می‌مانند.</string>
+    <string name="clear_data_confirm_title">پاک کردن داده‌های ذخیره‌شده؟</string>
+    <string name="clear_data_confirm_msg">این کار همهٔ تصویرها و تراکنش‌های ذخیره‌شده را روی این دستگاه حذف می‌کند و قابل بازگشت نیست.</string>
+
+    <!-- Settings -->
+    <string name="settings_theme_title">پوسته</string>
+    <string name="settings_lang_title">زبان</string>
+    <string name="settings_interval_title">فاصلهٔ به‌روزرسانی خودکار</string>
+    <string name="settings_refresh_startup_title">به‌روزرسانی هنگام اجرا</string>
+    <string name="settings_refresh_startup_summary">هر بار که برنامه باز می‌شود صفحهٔ اعتبارها خوانده شود</string>
+    <string name="settings_clear_cache_title">پاک کردن حافظهٔ موقت</string>
+    <string name="settings_clear_cache_summary">حذف حافظهٔ موقت وب/برنامه (تراکنش‌های ذخیره‌شده حفظ می‌شوند)</string>
+
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تاریک</string>
+    <string name="theme_system">هماهنگ با سیستم</string>
+    <string name="lang_english">انگلیسی (English)</string>
+    <string name="lang_persian">فارسی</string>
+
+    <string name="interval_off">خاموش</string>
+    <string name="interval_1h">هر ۱ ساعت</string>
+    <string name="interval_3h">هر ۳ ساعت</string>
+    <string name="interval_6h">هر ۶ ساعت</string>
+    <string name="interval_12h">هر ۱۲ ساعت</string>
+    <string name="interval_24h">هر ۲۴ ساعت</string>
+</resources>

@@ -1,0 +1,42 @@
+# Gradle
+.gradle/
+build/
+app/build/
+captures/
+.kotlin/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+
+# Local configuration (machine-specific, never commit)
+local.properties
+
+# Keystore / signing (never commit)
+*.jks
+*.keystore
+keystore.properties
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Build outputs & packaging artifacts (regenerate via CI / gradlew)
+*.apk
+*.aab
+*.zip
+
+# Reference snapshot of the website used during development (large, not source)
+QwenWork-CreditsUsagePage.html
+QwenWork-CreditsUsagePage_files/
+
+# Test screenshots (local only)
+_testshots/
+
+# Pre-packaged deliverable folders (regenerate from source)
+QwenWorkAi-CreditsUsageTracker-v1/
+QwenWorkAi-CreditsUsageTracker-v2/
+QwenWorkAi-CreditsUsageTracker-v3/

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#8A8AF0</color>
+    <color name="brand_dark">#5B5BD6</color>
+    <color name="brand_soft">#26263A</color>
+
+    <color name="bg_base">#141418</color>
+    <color name="surface">#1E1E26</color>
+    <color name="text_primary">#F2F2F6</color>
+    <color name="text_secondary">#A6A6B2</color>
+    <color name="divider">#2E2E38</color>
+
+    <color name="credit_neg">#F07A7A</color>
+    <color name="credit_pos">#4FCB86</color>
+    <color name="gold">#E0B84E</color>
+</resources>
