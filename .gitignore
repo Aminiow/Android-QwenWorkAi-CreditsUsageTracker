@@ -30,7 +30,7 @@ Thumbs.db
 *.zip
 
 # Local-only workspace folders (not part of the source / repo):
-#   Releases/  -> packaged per-version deliverables (source snapshot + zip + APKs + signed matrix)
-#   _dev/      -> dev reference (website snapshot) + on-device test shots
-Releases/
+#   QwenWorkAi-CreditsUsageTracker-v*/  -> packaged per-version deliverables (source + zip + APKs + signed matrix)
+#   _dev/  -> dev reference (website snapshot) + on-device test shots
+QwenWorkAi-CreditsUsageTracker-v*/
 _dev/
