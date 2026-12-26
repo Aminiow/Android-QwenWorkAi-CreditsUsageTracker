@@ -29,17 +29,8 @@ Thumbs.db
 *.aab
 *.zip
 
-# Reference snapshot of the website used during development (large, not source)
-QwenWork-CreditsUsagePage.html
-QwenWork-CreditsUsagePage_files/
-
-# Test screenshots (local only)
-_testshots/
-
-# Pre-packaged deliverable folders (regenerate from source)
-QwenWorkAi-CreditsUsageTracker-v1/
-QwenWorkAi-CreditsUsageTracker-v2/
-QwenWorkAi-CreditsUsageTracker-v3/
-
-# Release staging (regenerated; assets go to the GitHub Release, not the repo)
-release-v3/
+# Local-only workspace folders (not part of the source / repo):
+#   Releases/  -> packaged per-version deliverables (source snapshot + zip + APKs + signed matrix)
+#   _dev/      -> dev reference (website snapshot) + on-device test shots
+Releases/
+_dev/
