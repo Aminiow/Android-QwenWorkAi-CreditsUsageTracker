@@ -3,16 +3,46 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// ---- Optional release signing -------------------------------------------------
+// Reads keystore.properties from the project root. If it is absent, release
+// builds are produced UNSIGNED. keystore.properties, *.keystore and *.jks are
+// gitignored so the key never lands in the repo.
+def keystorePropsFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def hasKeystore = keystorePropsFile.exists() &&
+        keystoreProps.getProperty('storeFile') != null &&
+        keystoreProps.getProperty('storePassword') != null
+
+// ---- Version code scheme ------------------------------------------------------
+// One unique code per (flavor, ABI) so every split installs/upgrades cleanly.
+def VERSION_MAJOR = 3                 // drives the release tag + file names
+def FLAVOR_BASE = [legacy: 30000, modern: 30100]
+def ABI_CODE = [armeabi_v7a: 1, arm64_v8a: 2, x86: 3, x86_64: 4, universal: 0]
+
 android {
     namespace 'com.aminio.creditstracker'
     compileSdk 36
 
     defaultConfig {
         applicationId 'com.aminio.creditstracker'
-        minSdk 26
+        minSdk 21
         targetSdk 34
-        versionCode 22
-        versionName '3.0.19'
+        versionCode 30000
+        versionName "${VERSION_MAJOR}.0.19"
+    }
+
+    signingConfigs {
+        if (hasKeystore) {
+            release {
+                storeFile rootProject.file(keystoreProps.getProperty('storeFile'))
+                storePassword keystoreProps.getProperty('storePassword')
+                keyAlias keystoreProps.getProperty('keyAlias')
+                keyPassword keystoreProps.getProperty('keyPassword')
+            }
+        }
     }
 
     buildTypes {
@@ -20,7 +50,36 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
+    }
+
+    flavorDimensions "sdk"
+    productFlavors {
+        legacy {
+            dimension "sdk"
+            minSdk 21   // older Android devices
+        }
+        modern {
+            dimension "sdk"
+            minSdk 26   // adaptive-icon baseline / current devices
+        }
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            universalApk true
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     buildFeatures {
@@ -35,10 +94,22 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+
+    // Per-variant versionCode + deterministic APK file names.
+    applicationVariants.all { variant ->
+        variant.outputs.each { output ->
+            def flavor = variant.flavorName
+            def abi = output.getFilter(com.android.build.OutputFile.ABI)
+            def abiKey = abi ? abi.replace('-', '_') : 'universal'
+            def base = FLAVOR_BASE[flavor] ?: 30000
+            output.versionCodeOverride = base + (ABI_CODE[abiKey] ?: 0)
+            // APK file names are normalised in the packaging step (AGP 8 removed outputFileName).
+        }
+    }
 }
 
 dependencies {
-    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'

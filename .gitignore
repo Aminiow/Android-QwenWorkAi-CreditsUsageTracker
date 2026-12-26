@@ -40,3 +40,6 @@ _testshots/
 QwenWorkAi-CreditsUsageTracker-v1/
 QwenWorkAi-CreditsUsageTracker-v2/
 QwenWorkAi-CreditsUsageTracker-v3/
+
+# Release staging (regenerated; assets go to the GitHub Release, not the repo)
+release-v3/

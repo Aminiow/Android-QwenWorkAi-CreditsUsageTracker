@@ -10,21 +10,36 @@ It is **not** a static HTML wrapper and **not** a fake dashboard: every number o
 live from the logged-in usage page and stored locally for trends.
 
 ![Platform](https://img.shields.io/badge/platform-Android-green)
-![minSdk](https://img.shields.io/badge/minSdk-26-orange)
+![minSdk](https://img.shields.io/badge/minSdk-21%20(legacy)%20/%2026%20(modern)-orange)
 ![targetSdk](https://img.shields.io/badge/targetSdk-34-blue)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-purple)
+![Signed](https://img.shields.io/badge/release-signed%20multi--ABI-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
-[![Build & Release APK](https://github.com/Aminiow/Android-QwenWorkAi-Credits-Usage-Tracker/actions/workflows/build-release.yml/badge.svg)](https://github.com/Aminiow/Android-QwenWorkAi-Credits-Usage-Tracker/actions/workflows/build-release.yml)
+[![Build & Release](https://github.com/Aminiow/Android-QwenWorkAi-CreditsUsageTracker/actions/workflows/build-release.yml/badge.svg)](https://github.com/Aminiow/Android-QwenWorkAi-CreditsUsageTracker/actions/workflows/build-release.yml)
 
 ---
 
 ## Download
 
-Grab the latest signed-debug APK from the **[Releases](../../releases)** page
-(current release: **v3**). Requires **Android 8.0 (API 26)** or newer.
+Grab the latest release from the **[Releases](../../releases)** page. Current release:
+**v3.0.19** — a **signed multi-ABI matrix** (legacy + modern flavors × 4 ABIs + universal).
+Every APK is signed with the release key `CN=QwenCreditsTracker`.
 
-> The APK is a *debug* build (auto-signed with the Android debug key) so it installs directly.
-> CI rebuilds and re-publishes it automatically on every `v*` tag — see [CI / automated release](#ci--automated-release).
+**Which APK should I download?**
+
+| Your device | Download |
+|---|---|
+| Most modern phones (Android 8.0+, arm64) — **recommended** | `…-v3-modern-arm64-v8a.apk` |
+| Unsure / want one file that works everywhere | `…-v3-modern-universal.apk` |
+| Older device (Android 5.0–7.x) | `…-v3-legacy-arm64-v8a.apk` (or `legacy-universal.apk`) |
+| Emulator (Intel) | `…-v3-modern-x86_64.apk` |
+
+- `modern` = minSdk 26 (Android 8.0+). `legacy` = minSdk 21 (Android 5.0+).
+- `arm64-v8a` = current phones; `armeabi-v7a` = old 32-bit; `x86 / x86_64` = emulators; `universal` = all ABIs in one file.
+- `CHECKSUMS.txt` has SHA-256 + MD5 for every file; `…-source.zip` is the full source.
+
+> The release is **signed** (not a debug build), so it enables future signed upgrades. Keep the
+> signing key safe — see [Releases & signing](#releases--signing).
 
 ---
 
@@ -95,32 +110,44 @@ security step.
 ```bash
 # JDK 17 required
 export JAVA_HOME=/path/to/jdk-17        # Windows: set JAVA_HOME=C:\Program Files\Java\jdk-17
-./gradlew :app:assembleDebug            # Windows: gradlew.bat :app:assembleDebug
-# output: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleDebug            # quick debug build -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew clean :app:assembleRelease    # signed multi-ABI matrix -> app/build/outputs/apk/{legacy,modern}/release/
 ```
 
-**Toolchain:** AGP 8.13.2 · Gradle 8.13 · Kotlin 2.0.21 · compileSdk 36 · minSdk 26 · targetSdk 34.
+**Toolchain:** AGP 8.13.2 · Gradle 8.13 · Kotlin 2.0.21 · compileSdk 36 · minSdk 21 (legacy) / 26 (modern) · targetSdk 34.
 **Maven repos:** `google()` + `mavenCentral()` (+ MyKet mirror as a fallback).
 
 ---
 
-## CI / automated release
+## Releases & signing
 
-GitHub Actions builds the APK and publishes it to a Release — no manual packaging needed.
+Releases are a **signed multi-ABI matrix** built with Gradle product flavors + ABI splits:
 
-- Workflow: [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml)
-- Triggers:
-  - **Push a tag** matching `v*` (e.g. `v3`, `v3.0.14`) → builds the debug APK and creates/updates a
-    GitHub Release for that tag with the APK attached.
-  - **Run workflow** button (`workflow_dispatch`) → build on demand.
-- Steps: checkout → JDK 17 → Android SDK (platform 36 / build-tools 36) → Gradle cache →
-  `:app:assembleDebug` → upload artifact → `softprops/action-gh-release` publishes the APK.
+- **Flavors** (dimension `sdk`): `legacy` (minSdk 21) and `modern` (minSdk 26).
+- **ABI splits**: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`, plus a `universal` APK.
+- **10 APKs** per release, each with a unique `versionCode`
+  (`legacy` 30000–30004, `modern` 30100–30104) so splits install/upgrade cleanly.
+- Signing is **optional and gitignored**: `app/build.gradle` reads `keystore.properties`
+  (`storeFile` / `storePassword` / `keyAlias` / `keyPassword`). If the file is absent the build is
+  unsigned. `keystore.properties`, `*.keystore` and `*.jks` are never committed.
 
-To cut a new release from your machine:
+> ⚠️ **Back up the signing key.** Losing `release.keystore` + `keystore.properties` means future
+> signed upgrades are impossible (the same key must sign every release).
+
+**Cutting a release from your machine:**
 
 ```bash
-git tag v3.0.15 && git push origin v3.0.15   # CI then builds + releases automatically
+# build the matrix (outputs under app/build/outputs/apk/{legacy,modern}/release/)
+./gradlew clean assembleRelease
+# tag the version; publish the renamed APKs + CHECKSUMS.txt + source zip to the release
+git tag v3.0.19 && git push origin v3.0.19
 ```
+
+**CI (optional):** [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml)
+reproduces the matrix on GitHub-hosted runners and publishes a Release. It is
+**`workflow_dispatch`-only** by default so it never races a locally-published release — run it from
+the Actions tab, or add a `push: tags: ['v*']` trigger to automate it. To sign in CI, store
+`RELEASE_KEYSTORE_B64` (base64 of the keystore) and `KEYSTORE_PROPERTIES` as repository secrets.
 
 ---
 

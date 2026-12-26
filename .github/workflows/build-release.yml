@@ -1,25 +1,32 @@
-name: Build & Release APK
+name: Build & Release Signed Matrix
 
-# Builds the debug APK with Gradle and publishes it to a GitHub Release.
-# - Pushing a tag like v3 (or v3.0.14) triggers a build + release.
-# - The "Run workflow" button lets you build on demand without a tag.
+# Builds the signed multi-ABI release matrix (legacy + modern flavors x 4 ABIs +
+# universal = 10 APKs), computes checksums, packages the source, and publishes a
+# GitHub Release.
+#
+# Triggered manually from the Actions tab ("Run workflow") so it never races with
+# a locally-published release. To auto-run on every version tag instead, add:
+#   on:
+#     push:
+#       tags: ['v*']
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create/attach the APK to (e.g. v3)'
+        description: 'Release tag to create/attach assets to (e.g. v3.0.19)'
+        required: true
+        default: 'v3.0.19'
+      prerelease:
+        description: 'Mark as prerelease'
         required: false
-        default: 'v3'
+        default: 'false'
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
-    name: Build APK & publish release
+    name: Build signed matrix & publish release
     runs-on: ubuntu-latest
 
     steps:
@@ -42,39 +49,61 @@ jobs:
       - name: Set up Gradle (caching)
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore signing keystore (optional)
+        # If RELEASE_KEYSTORE_B64 + KEYSTORE_PROPERTIES secrets are set, the build
+        # is signed; otherwise release APKs are produced unsigned.
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          KS_PROPS: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > release.keystore
+            printf '%s\n' "$KS_PROPS" > keystore.properties
+            echo "Keystore restored -> release will be SIGNED"
+          else
+            echo "No keystore secret -> release will be UNSIGNED"
+          fi
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Build signed release matrix
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
-      - name: Collect APK
-        id: apk
+      - name: Collect, rename, checksum
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$APK" ]; then
-            echo "APK not found at $APK" && exit 1
-          fi
-          NAME="QwenWorkAi-CreditsUsageTracker-${GITHUB_REF_NAME:-v3}-debug.apk"
-          cp "$APK" "$NAME"
-          echo "path=$NAME" >> "$GITHUB_OUTPUT"
-          echo "Built $NAME ($(du -h "$NAME" | cut -f1))"
+          set -e
+          mkdir -p out
+          N=3
+          for f in app/build/outputs/apk/*/release/app-*-release.apk; do
+            base=$(basename "$f")
+            # app-<flavor>-<abi>-release.apk -> QwenWorkAi-CreditsUsageTracker-vN-<flavor>-<abi>.apk
+            inner=${base#app-}; inner=${inner%-release.apk}
+            flavor=${inner%%-*}
+            abi=${inner#*-}
+            cp "$f" "out/QwenWorkAi-CreditsUsageTracker-v${N}-${flavor}-${abi}.apk"
+          done
+          # source zip (source tree at archive root)
+          git archive --format=zip -o out/QwenWorkAi-CreditsUsageTracker-v${N}-source.zip HEAD
+          # checksums
+          {
+            echo "QwenWorkAi-CreditsUsageTracker signed multi-ABI release"
+            echo ""
+            echo "SHA-256:"
+            (cd out && sha256sum *.apk *.zip)
+            echo ""
+            echo "MD5:"
+            (cd out && md5sum *.apk *.zip)
+          } > out/CHECKSUMS.txt
+          ls -la out
+          echo "APK_COUNT=$(ls out/*.apk | wc -l)"
 
-      - name: Upload APK as workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: credits-usage-tracker-debug-apk
-          path: ${{ steps.apk.outputs.path }}
-          if-no-files-found: error
-
-      - name: Publish GitHub Release with APK
-        # Only create a published release when this run was started from a version tag.
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release with all assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Qwen Credits Tracker ${{ github.ref_name }}
-          files: ${{ steps.apk.outputs.path }}
+          tag_name: ${{ github.event.inputs.tag }}
+          name: Qwen Credits Tracker ${{ github.event.inputs.tag }}
+          files: out/*
           generate_release_notes: true
           draft: false
-          prerelease: false
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}

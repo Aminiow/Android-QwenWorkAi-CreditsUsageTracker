@@ -10,20 +10,35 @@
 زنده از همان صفحهٔ مصرف پس از ورود استخراج و برای نمایش روند، به‌صورت محلی ذخیره می‌شود.
 
 ![Platform](https://img.shields.io/badge/platform-Android-green)
-![minSdk](https://img.shields.io/badge/minSdk-26-orange)
+![minSdk](https://img.shields.io/badge/minSdk-21%20(legacy)%20/%2026%20(modern)-orange)
 ![targetSdk](https://img.shields.io/badge/targetSdk-34-blue)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-purple)
+![Signed](https://img.shields.io/badge/release-signed%20multi--ABI-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ---
 
 ## دانلود
 
-آخرین APK را از صفحهٔ **[انتشارها / Releases](../../releases)** دریافت کنید
-(نسخهٔ فعلی: **v3**). حداقل سیستم: **اندروید ۸٫۰ (API 26)** به بعد.
+آخرین نسخه را از صفحهٔ **[انتشارها / Releases](../../releases)** دریافت کنید. نسخهٔ فعلی:
+**v3.0.19** — یک **ماتریس چند‑ABIِ امضاشده** (فلِیورهای legacy + modern × ۴ ABI + universal).
+همهٔ APKها با کلید انتشار `CN=QwenCreditsTracker` امضا شده‌اند.
 
-> این APK یک بیلدِ *دیباگ* است (با کلید دیباگ اندروید امضا شده) تا مستقیم نصب شود.
-> CI در هر تگ `v*` آن را خودکار می‌سازد و منتشر می‌کند — بخش [CI / انتشار خودکار](#ci--انتشار-خودکار) را ببینید.
+**کدام APK را دانلود کنم؟**
+
+| دستگاه شما | دانلود |
+|---|---|
+| گوشی‌های مدرن امروزی (اندروید ۸٫۰ به بعد، arm64) — **پیشنهادی** | `…-v3-modern-arm64-v8a.apk` |
+| مطمئن نیستید / یک فایل که همه‌جا کار کند | `…-v3-modern-universal.apk` |
+| دستگاه قدیمی (اندروید ۵٫۰ تا ۷) | `…-v3-legacy-arm64-v8a.apk` (یا `legacy-universal.apk`) |
+| شبیه‌ساز (Intel) | `…-v3-modern-x86_64.apk` |
+
+- `modern` = minSdk 26 (اندروید ۸٫۰+). `legacy` = minSdk 21 (اندروید ۵٫۰+).
+- `arm64-v8a` = گوشی‌های جدید؛ `armeabi-v7a` = ۳۲‑بیتی قدیمی؛ `x86 / x86_64` = شبیه‌ساز؛ `universal` = همهٔ ABIها در یک فایل.
+- فایل `CHECKSUMS.txt` شامل SHA-256 و MD5 همهٔ فایل‌هاست؛ `…-source.zip` هم کد کامل منبع است.
+
+> نسخهٔ منتشرشده **امضاشده** است (نه بیلد دیباگ)، پس ارتقاهای امضاشدهٔ آینده ممکن می‌شود.
+> از کلید امضا نسخهٔ پشتیبان نگه دارید.
 
 ---
 
@@ -95,32 +110,40 @@
 ```bash
 # به JDK 17 نیاز است
 export JAVA_HOME=/path/to/jdk-17        # ویندوز: set JAVA_HOME=C:\Program Files\Java\jdk-17
-./gradlew :app:assembleDebug            # ویندوز: gradlew.bat :app:assembleDebug
-# خروجی: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleDebug            # بیلد سریع دیباگ -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew clean :app:assembleRelease    # ماتریس امضاشدهٔ چند‑ABI -> app/build/outputs/apk/{legacy,modern}/release/
 ```
 
-**ابزارها:** AGP 8.13.2 · Gradle 8.13 · Kotlin 2.0.21 · compileSdk 36 · minSdk 26 · targetSdk 34.
+**ابزارها:** AGP 8.13.2 · Gradle 8.13 · Kotlin 2.0.21 · compileSdk 36 · minSdk 21 (legacy) / 26 (modern) · targetSdk 34.
 **مخازن مون:** `google()` + `mavenCentral()` (+ آینهٔ MyKet به‌عنوان پشتیبان).
 
 ---
 
-## CI / انتشار خودکار
+## انتشار و امضا
 
-GitHub Actions فایل APK را می‌سازد و به یک Release منتشر می‌کند — بدون بسته‌بندی دستی.
+نسخه‌های منتشرشده یک **ماتریس چند‑ABIِ امضاشده** هستند که با فلِیور + ABI split ساخته می‌شوند:
 
-- گردش کار: [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml)
-- محرک‌ها:
-  - **فرستادن یک تگ** مطابق `v*` (مثلاً `v3` یا `v3.0.14`) → APK دیباگ ساخته و یک GitHub Release برای آن
-    تگ با فایل APK می‌سازد/به‌روزرسانی می‌کند.
-  - دکمهٔ **Run workflow** (`workflow_dispatch`) → ساخت درخواستی.
-- گام‌ها: checkout → JDK 17 → Android SDK (پلتفرم ۳۶ / build-tools ۳۶) → کش Gradle →
-  `:app:assembleDebug` → بارگذاری محصول → انتشار APK با `softprops/action-gh-release`.
+- **فلِیورها** (بعد `sdk`): `legacy` (minSdk 21) و `modern` (minSdk 26).
+- **تقسیم ABI**: `armeabi-v7a`، `arm64-v8a`، `x86`، `x86_64` + یک APK `universal`.
+- **۱۰ APK** در هر نسخه، هرکدام با `versionCode` یکتا (`legacy` از 30000 تا 30004، `modern` از 30100 تا 30104).
+- امضا **اختیاری و خارج از گیت** است: `app/build.gradle` فایل `keystore.properties` را می‌خواند
+  (`storeFile` / `storePassword` / `keyAlias` / `keyPassword`). اگر موجود نباشد، بیلد بدون امضاست.
+  فایل‌های `keystore.properties`، `*.keystore` و `*.jks` هرگز کامیت نمی‌شوند.
 
-برای ساخت نسخهٔ جدید از ماشین خودتان:
+> ⚠️ **از کلید امضا نسخهٔ پشتیبان بگیرید.** اگر `release.keystore` و `keystore.properties` را از دست
+> بدهید، ارتقای امضاشدهٔ آینده ممکن نخواهد بود (همهٔ نسخه‌ها باید با همان کلید امضا شوند).
+
+**ساخت نسخه از ماشین خودتان:**
 
 ```bash
-git tag v3.0.15 && git push origin v3.0.15   # سپس CI خودکار می‌سازد و منتشر می‌کند
+./gradlew clean assembleRelease
+git tag v3.0.19 && git push origin v3.0.19
 ```
+
+**CI (اختیاری):** [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) همان ماتریس را
+روی رانرهای GitHub می‌سازد و Release منتشر می‌کند. به‌صورت پیش‌فرض فقط با **`workflow_dispatch`** اجرا می‌شود
+تا با انتشار دستی تداخل نکند؛ از تب Actions اجرا کنید یا محرک `push: tags: ['v*']` را اضافه کنید. برای امضا در
+CI، کلید را به‌صورت `RELEASE_KEYSTORE_B64` و `KEYSTORE_PROPERTIES` در repository secrets ذخیره کنید.
 
 ---
 
